@@ -15,13 +15,13 @@ class AudioCompressionError(Exception):
 
 class AudioCompressorService:
     """
-    سرویس فشرده‌سازی حرفه‌ای فایل‌های صوتی تا سقف ۱۰۰ مگابایت با ابزار ffmpeg.
+    سرویس فشرده‌سازی حرفه‌ای فایل‌های صوتی تا سقف ۶۰۰ مگابایت با ابزار ffmpeg.
     - بهینه‌سازی ویژه بیت‌ریت‌های پایین (16k و 32k) با انکودینگ مونو، فیلتر شفافیت، نرمال‌سازی صدا و بالاترین دقت LAME
     - پشتیبانی از بیت‌ریت‌های 16k، 32k، 48k و 64k
     - سازگار با Local Bot API و حالت استاندارد
     """
 
-    MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024  # سقف ۱۰۰ مگابایت
+    MAX_FILE_SIZE_BYTES = 600 * 1024 * 1024  # سقف ۶۰۰ مگابایت
 
     ALLOWED_BITRATES = {
         "16k": "16k",
@@ -34,7 +34,7 @@ class AudioCompressorService:
         self,
         max_concurrent_tasks: int = 2,
         temp_dir: Path | str = "/tmp/delta_audio_conversions",
-        process_timeout: int = 360,
+        process_timeout: int = 900,
     ) -> None:
         self._semaphore = asyncio.Semaphore(max_concurrent_tasks)
         self._temp_dir = Path(temp_dir)
@@ -94,7 +94,7 @@ class AudioCompressorService:
 
     async def prepare_local_file(self, local_source_path: Path | str, original_ext: str = ".mp3") -> Path:
         """
-        کپی ایمن و غیرمسدودکننده فایل از مسیر Local Bot API به پوشه موقت با بررسی سقف ۱۰۰ مگابایت
+        کپی ایمن و غیرمسدودکننده فایل از مسیر Local Bot API به پوشه موقت با بررسی سقف ۶۰۰ مگابایت
         """
         src = Path(local_source_path)
         file_size = await asyncio.to_thread(self._stat_file_size, src)
@@ -104,7 +104,7 @@ class AudioCompressorService:
         if file_size == 0:
             raise AudioCompressionError("فایل صوتی ارسالی خالی است.")
         if file_size > self.MAX_FILE_SIZE_BYTES:
-            raise AudioCompressionError("حجم فایل صوتی بیشتر از سقف مجاز (۱۰۰ مگابایت) است.")
+            raise AudioCompressionError("حجم فایل صوتی بیشتر از سقف مجاز (۶۰۰ مگابایت) است.")
 
         self._ensure_temp_dir()
         await asyncio.to_thread(self._check_disk_space, file_size)
@@ -149,7 +149,7 @@ class AudioCompressorService:
         if file_size == 0:
             raise AudioCompressionError("فایل ورودی فاقد محتوا (حجم صفر) است.")
         if file_size > self.MAX_FILE_SIZE_BYTES:
-            raise AudioCompressionError("حجم فایل ورودی بیش از سقف مجاز (۱۰۰ مگابایت) است.")
+            raise AudioCompressionError("حجم فایل ورودی بیش از سقف مجاز (۶۰۰ مگابایت) است.")
 
         clean_bitrate = self.ALLOWED_BITRATES.get(bitrate.lower().strip())
         if not clean_bitrate:

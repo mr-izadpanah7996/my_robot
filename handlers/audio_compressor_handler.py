@@ -20,7 +20,7 @@ router_audio_compressor = Router()
 compressor_service = AudioCompressorService()
 
 ALLOWED_AUDIO_EXTENSIONS = {".mp3", ".m4a", ".wav", ".ogg", ".aac", ".flac", ".opus", ".wma"}
-MAX_AUDIO_FILE_SIZE = 100 * 1024 * 1024  # سقف ۱۰۰ مگابایت (سازگار با Local Bot API)
+MAX_AUDIO_FILE_SIZE = 600 * 1024 * 1024  # سقف ۶۰۰ مگابایت (سازگار با Local Bot API)
 TELEGRAM_MAX_CAPTION_LENGTH = 1024
 
 # جلوگیری از پردازش یا دانلود هم‌زمان چند فایل توسط یک کاربر
@@ -35,6 +35,8 @@ MAIN_MENU_BUTTONS: set[str] = {
     "🖼 تبدیل عکس به متن",
     "🔍 توصیف تصویر",
     "📁 تبدیل متن به فایل",
+    "📱 اسکن و ساخت QR",
+    "🗜 زیپ کردن فایل‌ها",
     "🔙 بازگشت به منوی اصلی",
 }
 
@@ -120,7 +122,7 @@ async def start_audio_compressor(message: Message, state: FSMContext) -> None:
 
     await message.answer(
         "🎙 لطفاً فایل صوتی، ویس یا موزیک مدنظر خود را ارسال فرمایید:\n"
-        "📌 حداکثر حجم مجاز: ۱۰۰ مگابایت"
+        "📌 حداکثر حجم مجاز: ۶۰۰ مگابایت"
     )
 
 
@@ -179,7 +181,7 @@ async def handle_incoming_audio(message: Message, state: FSMContext) -> None:
 
     if file_size and file_size > MAX_AUDIO_FILE_SIZE:
         await message.answer(
-            "❌ حجم فایل ارسالی بیش از سقف مجاز (۱۰۰ مگابایت) است.\n"
+            "❌ حجم فایل ارسالی بیش از سقف مجاز (۶۰۰ مگابایت) است.\n"
             "لطفاً فایل کم‌حجم‌تری ارسال نمایید."
         )
         return
@@ -228,7 +230,7 @@ async def handle_incoming_audio(message: Message, state: FSMContext) -> None:
             if downloaded_size > MAX_AUDIO_FILE_SIZE:
                 await compressor_service.async_safe_remove(input_file_path)
                 await state.clear()
-                await safe_edit_text(status_msg, "❌ حجم فایل بیش از سقف مجاز (۱۰۰ مگابایت) است.")
+                await safe_edit_text(status_msg, "❌ حجم فایل بیش از سقف مجاز (۶۰۰ مگابایت) است.")
                 return
 
         await state.update_data(
